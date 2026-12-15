@@ -29,6 +29,38 @@ The later calendar is 25 August 2025-31 August 2026. It is a new chronological t
 
 Actual transfer was executed for newly trained shared-feature GRU and graph models. Aave weights, scaling and calibration are frozen when predicting Compound. Historical target q95 defines the target/units, so this is not a claim of zero target-domain information. On Compound V3, transferred GRU/graph AP is 0.1109/0.0921 versus 0.1982/0.1972 for separately trained target references. Five publisher-removed dates, including 5 August 2024, invalidate affected calendar histories; only 196 target test days remain per version. UTC day and valuation semantics remain unverified assumptions. [Transfer metadata](revision/results/transfer/run.json)
 
+## Forecast ledgers
+
+The Aave comparison uses two saved prediction files. Each contains the same 48,034 keys across 47 model and scenario combinations, with 1,022 forecasts per combination. Matching by fold, forecast date (`origin`), protocol version, model and scenario gives identical outcomes in every row. The [integrity audit](revision/results/integrity_audit.json) records both SHA-256 digests.
+
+| Run | Prediction file in the replication package | SHA-256 of the compressed file |
+|---|---|---|
+| Reference | `revision/inputs/Aave_Results_For_Review/results/primary/predictions.csv.gz` | `c6333c6b0ede0f23ee77f74ad0e0dde307390af190503ae70689395973c157e2` |
+| Repository | [`results/primary/predictions.csv.gz`](results/primary/predictions.csv.gz) | `a665a5b0605e9fc5f3a3d46aef757e4be0207bf963dc80b4046b54c5b21d7809` |
+
+The reference run supplies the original scores, edge-removal comparisons, retrospective alert rankings and primary cost estimates in the five-page study. Its predictions match the inputs to the archived fusion and edge-removal analyses. Keep each run's predictions and calibration together. The December delay and sequential allocation experiments use separate refits.
+
+### What changes across runs
+
+We counted 18,011 absolute probability differences above a comparison threshold of 10⁻⁸. The largest difference for the primary calibrated graph on the clean scenario was 0.003177. The largest across all specifications was 0.101448 for the isotonic graph. The threshold is a counting rule. Individual differences can be larger.
+
+The adjacent `run.json` files record Python 3.13.18 and PyTorch 2.7.1 for the reference run, versus Python 3.12.14 and PyTorch 2.7.1+cpu for the repository run. In fold C, the third graph member selected epoch 31 in the reference run and 36 in the repository run. Floating-point nondeterminism could contribute to variation. These records cannot isolate its effect from other differences between runs.
+
+| Model | Reference AP | Repository AP | Positive days caught in each run | Episode starts caught in each run |
+|---|---:|---:|---:|---:|
+| Prior-day volume | 0.31274 | 0.31274 | 39 | 2 |
+| GRU | 0.24788 | 0.24788 | 30 | 8 |
+| Temporal graph with Platt calibration | 0.19540 | 0.19488 | 27 | 11 |
+
+We ranked scores within each fold and assigned 102 alerts per model in total. The AP ordering, positive-day counts and onset counts held across both runs. The next 5% within each fold filled 51 separate review slots in total. This queue contained six graph positives in the reference run and five in the repository run. With a missed positive valued at ten false alarms and a threshold of 1/11, the graph cost changed from 820.94 to 821.92 units per 1,000 forecasts.
+
+The December experiment package contains both files, including the separately supplied reference data. From the extracted package root, run the following commands to regenerate `study/results/run_sensitivity.csv`.
+
+```bash
+export PYTHONPATH="$PWD/src:$PWD/study:$PWD/revision/scripts"
+python study/check_runs.py
+```
+
 ## Reproduce
 
 Use Python 3.12. Install the recorded refit environment and the package from this checkout:
